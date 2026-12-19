@@ -25,6 +25,19 @@ export function normalizeRef(ref: string): string {
     .replace(/\s+/g, " ")
     .trim();
 
+  // Longest book prefix first, so multi-word names ("Kisah Para Rasul",
+  // "Kidung Agung") resolve as one unit instead of alias-expanding their
+  // first word ("kisah" → "Kisah Para Rasul Para Rasul …").
+  const lastSpace = cleaned.lastIndexOf(" ");
+  if (lastSpace > 0) {
+    const book = cleaned.slice(0, lastSpace).toLowerCase().replace(/\.$/, "");
+    const canonicalBook = BOOK_LOOKUP[book];
+    if (canonicalBook) {
+      cleaned = `${canonicalBook} ${cleaned.slice(lastSpace + 1)}`;
+    }
+    return cleaned;
+  }
+
   const spaceIdx = cleaned.indexOf(" ");
   if (spaceIdx > 0) {
     const book = cleaned.slice(0, spaceIdx).toLowerCase().replace(/\.$/, "");
